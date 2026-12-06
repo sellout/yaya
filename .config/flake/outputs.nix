@@ -102,13 +102,17 @@ in
         (flaky.lib.homeConfigurations.example self [
           ({pkgs, ...}: {
             home.packages = [
-              (pkgs.haskellPackages.ghcWithPackages (hpkgs: [
-                hpkgs.${pname}
-                hpkgs."${pname}-containers"
-                hpkgs."${pname}-hedgehog"
-                hpkgs."${pname}-quickcheck"
-                hpkgs."${pname}-unsafe"
-              ]))
+              (pkgs.haskell.packages.${
+                  self.lib.nixifyGhcVersion
+                  (self.lib.systemDefaultGhcVersion pkgs.stdenv.hostPlatform.system)
+                }
+                .ghcWithPackages (hpkgs: [
+                  hpkgs.${pname}
+                  hpkgs."${pname}-containers"
+                  hpkgs."${pname}-hedgehog"
+                  hpkgs."${pname}-quickcheck"
+                  hpkgs."${pname}-unsafe"
+                ]))
             ];
           })
         ])
@@ -119,7 +123,15 @@ in
         "ghc" + nixpkgs.lib.replaceStrings ["."] [""] version;
 
       ## TODO: Extract this automatically from `pkgs.haskellPackages`.
-      defaultGhcVersion = "9.10.3";
+      defaultGhcVersion = "9.12.5";
+
+      ## GHC 9.12 and later fail to build on i686-linux (`ld.gold` runs out of
+      ## address space linking the compiler), so that system defaults to the
+      ## newest GHC that does build.
+      systemDefaultGhcVersion = system:
+        if system == "i686-linux"
+        then "9.10.3"
+        else self.lib.defaultGhcVersion;
 
       ## Test the oldest revision possible for each minor release. If it’s not
       ## available in nixpkgs, test the oldest available, then try an older
@@ -128,13 +140,16 @@ in
       ## maps to in the nixpkgs we depend on.
       testedGhcVersions = system:
         [
-          self.lib.defaultGhcVersion
           "9.4.8"
           "9.6.7"
           "9.8.4"
+          "9.10.3"
         ]
+        ## See `systemDefaultGhcVersion`.
         ++ nixpkgs.lib.optionals (system != "i686-linux") [
-          "9.12.3" # GHC fails to build on i686-linux
+          "9.12.3"
+          self.lib.defaultGhcVersion
+          "9.14.1"
         ];
 
       ## The versions that are older than those supported by Nix that we
@@ -157,7 +172,11 @@ in
 
       ## However, provide packages in the default overlay for _every_
       ## supported version.
-      supportedGhcVersions = self.lib.testedGhcVersions;
+      supportedGhcVersions = system:
+        self.lib.testedGhcVersions system
+        ++ nixpkgs.lib.optionals (system != "i686-linux") [
+          "9.12.4"
+        ];
     };
   }
   // flake-utils.lib.eachSystem supportedSystems
@@ -171,7 +190,7 @@ in
     packages =
       {
         default =
-          self.packages.${system}."${self.lib.nixifyGhcVersion self.lib.defaultGhcVersion}_all";
+          self.packages.${system}."${self.lib.nixifyGhcVersion (self.lib.systemDefaultGhcVersion system)}_all";
       }
       // flaky-haskell.lib.mkPackages
       pkgs
@@ -181,7 +200,7 @@ in
     devShells =
       {
         default =
-          self.devShells.${system}.${self.lib.nixifyGhcVersion self.lib.defaultGhcVersion};
+          self.devShells.${system}.${self.lib.nixifyGhcVersion (self.lib.systemDefaultGhcVersion system)};
       }
       // self.projectConfigurations.${system}.devShells
       // flaky-haskell.lib.mkDevShells
