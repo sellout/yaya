@@ -48,6 +48,9 @@ constraints:
   no-recursion >= 0.2.0,
   -- 0.4 is the first version with many of the operations we use
   strict >= 0.4,
+  -- Cabal 3.10.3 allows Win32 >= 2.3.0.0, but imports
+  -- "System.Win32.Info.Version", which arrived in Win32 2.5.0.0.
+  any.Win32 >= 2.5.0.0,
 
 if impl(ghc == 9.4.1)
   constraints:
