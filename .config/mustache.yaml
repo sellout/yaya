@@ -3,7 +3,8 @@
     {
       "description": "Total recursion scheme library for Haskell.",
       "name": "yaya",
-      "repo": "sellout/yaya",
+      "owner": "sellout",
+      "repo": "yaya",
       "summary": "Yet another … yet another recursion scheme library for Haskell",
     },
   "type": { "name": "haskell" },

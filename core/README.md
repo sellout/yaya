@@ -141,7 +141,7 @@ and `Recursive` instances for ones that are strict.
 
 We try to provide fewer fold operations (although all the usual ones can be
 found in the `Zoo` modules). Instead, we expect more usage of `gcata`, and we
-provide a collection of "algebra transformers" to make it easier to transform
+provide a collection of “algebra transformers” to make it easier to transform
 various functions into generalized algebras, and between different generalized
 algebras to maximize the opportunities for fusion. Although, more importantly,
 it allows you to write "proto-algebras", which are functions that you expect to

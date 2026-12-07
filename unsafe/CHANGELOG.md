@@ -24,7 +24,7 @@ and this project adheres to the [Haskell Package Versioning Policy](https://pvp.
 ### Removed
 
 - dependency on `lens`
-- `corecursivePrism` (this was _not_ added to `yaya-lens`)
+- `corecursivePrism` (this _wasn’t_ added to `yaya-lens`)
 - `seqFreeT` and `futu` (these are now in `yaya`, because they’re safe)
 - any import of `Yaya.Unsafe.Fold.Instances`, fixing massive transitive leakage of unsafe instances
 
